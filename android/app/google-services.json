@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "70172718184",
+    "project_id": "zesty-handler-15fd2",
+    "storage_bucket": "zesty-handler-15fd2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:70172718184:android:a5a30b4276c7edb6f037dd",
+        "android_client_info": {
+          "package_name": "com.restaurantos.pos"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "70172718184-0952bl7paj91mcc269gh9v6j79f5bjrf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.restaurantos.pos",
+            "certificate_hash": "bb236f437c988f10b0271089878bb305846c3333"
+          }
+        },
+        {
+          "client_id": "70172718184-u7u6c3dc35b6o6p9nup0tfemi7vtb75n.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6YA1aVnLkWCzQjAfsdbewfgXkv7cc74k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "70172718184-u7u6c3dc35b6o6p9nup0tfemi7vtb75n.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
