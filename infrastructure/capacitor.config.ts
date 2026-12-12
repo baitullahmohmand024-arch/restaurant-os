@@ -15,6 +15,10 @@ export interface CapacitorAndroidConfig {
     PushNotifications: {
       presentationOptions: Array<'badge' | 'sound' | 'alert'>;
     };
+    FirebaseAuthentication: {
+      skipNativeAuth: boolean;
+      providers: string[];
+    };
     CapacitorSQLite: {
       iosDatabaseLocation: string;
       androidIsEncryption: boolean;
@@ -34,6 +38,10 @@ const config: CapacitorAndroidConfig = {
   plugins: {
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
+    },
+    FirebaseAuthentication: {
+      skipNativeAuth: false,
+      providers: ['google.com'],
     },
     CapacitorSQLite: {
       iosDatabaseLocation: 'Library/CapacitorDatabase',

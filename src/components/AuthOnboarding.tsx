@@ -17,8 +17,20 @@ export const AuthGateScreen: React.FC<AuthGateProps> = () => {
     setError(null);
     try {
       await signInWithGoogle();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in could not be completed.');
+    } catch (err: unknown) {
+      const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code: unknown }).code) : '';
+      if (code === 'auth/unauthorized-domain') {
+        const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+        setError(
+          `Domain "${host}" is not authorized in Firebase Console. Add "${host}" under Firebase Console → Authentication → Settings → Authorized domains, then retry.`,
+        );
+      } else if (code === 'auth/popup-closed-by-user') {
+        setError('Google sign-in popup was closed before completing login.');
+      } else if (code === 'auth/popup-blocked') {
+        setError('Sign-in popup was blocked by your browser. Please allow popups for this site and try again.');
+      } else {
+        setError(err instanceof Error ? err.message : 'Sign-in could not be completed.');
+      }
     } finally {
       setLoading(false);
     }

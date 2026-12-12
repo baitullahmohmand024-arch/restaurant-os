@@ -53,7 +53,7 @@ jobs:
           fi
       - run: npm run build
       - run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/sqlite
+          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/android @capacitor-community/sqlite
           cp infrastructure/capacitor.config.ts capacitor.config.ts
           if [ -f "android/app/google-services.json" ]; then cp android/app/google-services.json /tmp/google-services.json; fi
           if [ ! -f "android/gradlew" ]; then
@@ -96,7 +96,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/sqlite
+          npm install --no-save --legacy-peer-deps @capacitor/cli @capacitor/android @capacitor-community/sqlite
           cp infrastructure/capacitor.config.ts capacitor.config.ts
           if [ -f "android/app/google-services.json" ]; then cp android/app/google-services.json /tmp/google-services.json; fi
           if [ ! -f "android/gradlew" ]; then

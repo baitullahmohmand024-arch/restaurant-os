@@ -13,6 +13,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.7.0",
+    "@capacitor/core": "^9.2.0",
     "@google/genai": "^3.9.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/pg": "^8.23.1",
