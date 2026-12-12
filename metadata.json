@@ -1,0 +1,6 @@
+{
+  "name": "RestaurantOS",
+  "description": "Run Your Food Business. Master Every Operation. Complete offline-first food business operating system.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,116 @@
+name: RestaurantOS CI/CD (Web, Tests, Android APK & Cloud Run)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-and-web-build:
+    name: Typecheck, Unit Tests & Web/PWA Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --legacy-peer-deps
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restaurantos-web-dist
+          path: dist/
+
+  android-debug-apk:
+    name: Build Android Debug APK (Capacitor)
+    needs: test-and-web-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build
+      - run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/sqlite
+          cp infrastructure/capacitor.config.ts capacitor.config.ts
+          if [ ! -d "android" ]; then npx cap add android; fi
+          npx cap sync android
+          cd android && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restaurantos-android-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+
+  android-release-apk:
+    name: Build Signed Android Release APK
+    needs: test-and-web-build
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_SIGNED_ANDROID_RELEASE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --legacy-peer-deps
+      - run: npm run build
+      - env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/sqlite
+          cp infrastructure/capacitor.config.ts capacitor.config.ts
+          if [ ! -d "android" ]; then npx cap add android; fi
+          npx cap sync android
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+          cd android && ./gradlew assembleRelease \
+            -Pandroid.injected.signing.store.file=release.keystore \
+            -Pandroid.injected.signing.store.password="$ANDROID_KEYSTORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$ANDROID_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$ANDROID_KEY_PASSWORD"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restaurantos-android-release-apk
+          path: android/app/build/outputs/apk/release/*.apk
+
+  deploy-cloud-run:
+    name: Deploy Backend & Web to Google Cloud Run
+    needs: test-and-web-build
+    if: github.ref == 'refs/heads/main' && vars.ENABLE_CLOUD_RUN_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - run: |
+          gcloud builds submit --tag "gcr.io/${{ secrets.GCP_PROJECT_ID }}/restaurantos:${{ github.sha }}" -f infrastructure/Dockerfile .
+          gcloud run deploy restaurantos \
+            --image "gcr.io/${{ secrets.GCP_PROJECT_ID }}/restaurantos:${{ github.sha }}" \
+            --region asia-southeast1 \
+            --platform managed \
+            --port 3000 \
+            --allow-unauthenticated
