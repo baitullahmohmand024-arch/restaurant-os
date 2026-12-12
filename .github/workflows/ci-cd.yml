@@ -55,7 +55,12 @@ jobs:
       - run: |
           npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/sqlite
           cp infrastructure/capacitor.config.ts capacitor.config.ts
-          if [ ! -d "android" ]; then npx cap add android; fi
+          if [ -f "android/app/google-services.json" ]; then cp android/app/google-services.json /tmp/google-services.json; fi
+          if [ ! -f "android/gradlew" ]; then
+            rm -rf android
+            npx cap add android
+          fi
+          if [ -f "/tmp/google-services.json" ]; then cp /tmp/google-services.json android/app/google-services.json; fi
           npx cap sync android
           cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
@@ -93,7 +98,12 @@ jobs:
         run: |
           npm install --no-save --legacy-peer-deps @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/sqlite
           cp infrastructure/capacitor.config.ts capacitor.config.ts
-          if [ ! -d "android" ]; then npx cap add android; fi
+          if [ -f "android/app/google-services.json" ]; then cp android/app/google-services.json /tmp/google-services.json; fi
+          if [ ! -f "android/gradlew" ]; then
+            rm -rf android
+            npx cap add android
+          fi
+          if [ -f "/tmp/google-services.json" ]; then cp /tmp/google-services.json android/app/google-services.json; fi
           npx cap sync android
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
           cd android && ./gradlew assembleRelease \
